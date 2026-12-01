@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Resource Library{% endblock %}
+{% block page_title %}Academic Resource Library{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Browse &amp; Filter Resources</h3>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('resources.share') }}">+ Share Resource</a>
+  </div>
+  <form method="GET" action="{{ url_for('resources.library') }}" class="filter-bar">
+    <div class="form-group">
+      <label for="q">Search Title / Description</label>
+      <input type="text" id="q" name="q" value="{{ search }}" placeholder="e.g. PL/SQL, Normalization">
+    </div>
+    <div class="form-group">
+      <label for="course_id">Course</label>
+      <select id="course_id" name="course_id">
+        <option value="">All Courses</option>
+        {% for c in courses %}
+          <option value="{{ c.course_id }}" {% if c.course_id == selected_course_id %}selected{% endif %}>{{ c.course_code }} – {{ c.course_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="type">Resource Type</label>
+      <select id="type" name="type">
+        <option value="">All Types</option>
+        {% for t in resource_types %}
+          <option value="{{ t }}" {% if t == selected_type %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-navy">Filter</button>
+    <a href="{{ url_for('resources.library') }}" class="btn btn-outline">Reset</a>
+  </form>
+
+  {% if resources %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Course</th><th>Type</th><th>Shared By</th><th>Bookmarks</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for r in resources %}
+          <tr>
+            <td><a href="{{ url_for('resources.detail', resource_id=r.resource_id) }}"><strong>{{ r.title }}</strong></a></td>
+            <td><span class="badge badge-navy">{{ r.course_code }}</span></td>
+            <td><span class="badge badge-blue">{{ r.resource_type }}</span></td>
+            <td>{{ r.author_name }}</td>
+            <td>{{ r.bookmark_count }}</td>
+            <td style="white-space:nowrap;">
+              <a class="btn btn-outline btn-sm" href="{{ r.resource_url }}" target="_blank" rel="noopener noreferrer">Open Link</a>
+              {% if r.is_bookmarked == 'Y' %}
+                <form method="POST" action="{{ url_for('resources.remove_bookmark', resource_id=r.resource_id) }}" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="next" value="{{ request.full_path }}">
+                  <button type="submit" class="btn btn-outline btn-sm">Saved ✓</button>
+                </form>
+              {% else %}
+                <form method="POST" action="{{ url_for('resources.bookmark', resource_id=r.resource_id) }}" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="next" value="{{ request.full_path }}">
+                  <button type="submit" class="btn btn-primary btn-sm">Bookmark</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No resources match your filters.</div>
+  {% endif %}
+</div>
+{% endblock %}

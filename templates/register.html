@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Student Registration{% endblock %}
+{% block public_content %}
+<div class="auth-wrapper" style="max-width:600px;">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Student Account Registration</h2>
+    </div>
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label for="roll_no">Roll Number *</label>
+          <input type="text" id="roll_no" name="roll_no" value="{{ form.get('roll_no', '') }}" required placeholder="e.g. VIT2025010">
+        </div>
+        <div class="form-group">
+          <label for="full_name">Full Name *</label>
+          <input type="text" id="full_name" name="full_name" value="{{ form.get('full_name', '') }}" required placeholder="e.g. Ananya Kulkarni">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="email">Institutional Email *</label>
+        <input type="email" id="email" name="email" value="{{ form.get('email', '') }}" required placeholder="name@vit.edu">
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label for="department">Department *</label>
+          <input type="text" id="department" name="department" value="{{ form.get('department', '') }}" required placeholder="Computer Engineering">
+        </div>
+        <div class="form-group">
+          <label for="semester">Semester (1–8) *</label>
+          <input type="number" id="semester" name="semester" min="1" max="8" value="{{ form.get('semester', '4') }}" required>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label for="city">City</label>
+          <input type="text" id="city" name="city" value="{{ form.get('city', '') }}" placeholder="Pune">
+        </div>
+        <div class="form-group">
+          <label for="bio">Academic Bio</label>
+          <input type="text" id="bio" name="bio" value="{{ form.get('bio', '') }}" placeholder="Interests or focus areas">
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label for="password">Password (min 6 chars) *</label>
+          <input type="password" id="password" name="password" minlength="6" required>
+        </div>
+        <div class="form-group">
+          <label for="confirm_password">Confirm Password *</label>
+          <input type="password" id="confirm_password" name="confirm_password" minlength="6" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Create Student Account</button>
+    </form>
+    <p style="margin-top:1rem; font-size:0.88rem; text-align:center; color:var(--text-600);">
+      Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

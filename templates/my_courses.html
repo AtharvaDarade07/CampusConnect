@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My Courses{% endblock %}
+{% block page_title %}My Enrolled Courses{% endblock %}
+{% block content %}
+{% if courses %}
+  <div class="grid grid-3">
+    {% for c in courses %}
+    <div class="card">
+      <div class="card-header">
+        <span class="badge badge-navy">{{ c.course_code }}</span>
+        <span class="badge badge-blue">Sem {{ c.semester }}</span>
+      </div>
+      <h3 style="margin:0 0 0.35rem; font-size:1.05rem;">{{ c.course_name }}</h3>
+      <p style="color:var(--text-600); font-size:0.85rem; margin:0 0 0.85rem;">{{ c.department }}</p>
+      <p style="font-size:0.84rem; margin:0 0 1rem;">
+        <strong>{{ c.resource_count }}</strong> Resources &bull;
+        <strong>{{ c.group_count }}</strong> Groups &bull;
+        <strong>{{ c.question_count }}</strong> Questions
+      </p>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a class="btn btn-primary btn-sm" href="{{ url_for('courses.detail', course_id=c.course_id) }}">Details</a>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('resources.library', course_id=c.course_id) }}">Resources</a>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('questions.board', course_id=c.course_id) }}">Q&amp;A</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <div class="empty-state">
+      You are not enrolled in any courses yet. <a href="{{ url_for('courses.catalogue') }}">Browse the Course Catalogue</a> to enroll.
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

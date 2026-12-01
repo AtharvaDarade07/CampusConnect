@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Course Catalogue{% endblock %}
+{% block page_title %}Course Catalogue{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="GET" action="{{ url_for('courses.catalogue') }}" class="filter-bar">
+    <div class="form-group">
+      <label for="q">Search Course Code or Name</label>
+      <input type="text" id="q" name="q" value="{{ search }}" placeholder="e.g. CS201 or Database">
+    </div>
+    <div class="form-group">
+      <label for="department">Department</label>
+      <select id="department" name="department">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+          <option value="{{ d }}" {% if d == selected_department %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{{ url_for('courses.catalogue') }}" class="btn btn-outline">Reset</a>
+  </form>
+
+  {% if courses %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Code</th><th>Course Name</th><th>Department</th><th>Sem</th><th>Enrolled</th><th>Resources</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for c in courses %}
+          <tr>
+            <td><span class="badge badge-navy">{{ c.course_code }}</span></td>
+            <td><a href="{{ url_for('courses.detail', course_id=c.course_id) }}"><strong>{{ c.course_name }}</strong></a></td>
+            <td>{{ c.department }}</td>
+            <td>{{ c.semester }}</td>
+            <td>{{ c.enrollment_count }}</td>
+            <td>{{ c.resource_count }}</td>
+            <td>
+              {% if c.is_enrolled == 'Y' %}
+                <span class="badge badge-green">Enrolled</span>
+              {% else %}
+                <form method="POST" action="{{ url_for('courses.enroll', course_id=c.course_id) }}" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-primary btn-sm">Enroll</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No active courses match your filter.</div>
+  {% endif %}
+</div>
+{% endblock %}

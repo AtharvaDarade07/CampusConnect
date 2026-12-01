@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}System Analytics{% endblock %}
+{% block page_title %}Admin: System Analytics &amp; Reports{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">1. Course Enrollment Report</h3></div>
+    {% set max_enr = (enrollment_report | map(attribute='enrolled_students') | max) if enrollment_report else 1 %}
+    {% for r in enrollment_report %}
+      <div class="bar-row">
+        <div class="bar-label" title="{{ r.course_name }}">{{ r.course_code }}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: {{ ((r.enrolled_students / (max_enr if max_enr > 0 else 1)) * 100) | round(1) }}%;"></div>
+        </div>
+        <div class="bar-val">{{ r.enrolled_students }}</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">2. Top 5 Most Bookmarked Resources</h3></div>
+    <table>
+      <thead><tr><th>Title</th><th>Course</th><th>Type</th><th>Bookmarks</th></tr></thead>
+      <tbody>
+        {% for r in top_bookmarked %}
+        <tr>
+          <td>{{ r.title }}</td>
+          <td>{{ r.course_code }}</td>
+          <td><span class="badge badge-blue">{{ r.resource_type }}</span></td>
+          <td><strong>{{ r.bookmark_count }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">3. Unanswered Questions ({{ unanswered_questions|length }})</h3></div>
+    {% if unanswered_questions %}
+      <table>
+        <thead><tr><th>Question</th><th>Course</th><th>Asked By</th></tr></thead>
+        <tbody>
+          {% for q in unanswered_questions %}
+          <tr>
+            <td><a href="{{ url_for('questions.detail', question_id=q.question_id) }}">{{ q.question_title }}</a></td>
+            <td>{{ q.course_code }}</td>
+            <td>{{ q.asked_by }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty-state">No unanswered questions!</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">5. Study Group Report</h3></div>
+    <table>
+      <thead><tr><th>Group</th><th>Course</th><th>Creator</th><th>Members</th></tr></thead>
+      <tbody>
+        {% for g in study_group_report %}
+        <tr>
+          <td>{{ g.group_name }}</td>
+          <td>{{ g.course_code }}</td>
+          <td>{{ g.creator_name }}</td>
+          <td><strong>{{ g.member_count }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title">4. Student Contribution Report</h3></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Roll No</th><th>Student Name</th><th>Department</th><th>Resources Shared</th><th>Answers Submitted</th><th>Questions Asked</th></tr></thead>
+      <tbody>
+        {% for s in student_contributions %}
+        <tr>
+          <td>{{ s.roll_no }}</td>
+          <td><strong>{{ s.full_name }}</strong></td>
+          <td>{{ s.department }}</td>
+          <td>{{ s.resources_shared }}</td>
+          <td>{{ s.answers_submitted }}</td>
+          <td>{{ s.questions_asked }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Student Reports{% endblock %}
+{% block page_title %}Student Academic Reports{% endblock %}
+{% block content %}
+<div class="grid grid-kpi">
+  <div class="kpi-card"><div class="kpi-label">Enrolled Courses</div><div class="kpi-value">{{ summary.get('enrolled_courses_count', 0) }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Study Groups</div><div class="kpi-value">{{ summary.get('groups_joined_count', 0) }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Resources Shared</div><div class="kpi-value">{{ summary.get('resources_shared_count', 0) }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Answers Submitted</div><div class="kpi-value">{{ summary.get('answers_submitted_count', 0) }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Bookmarks</div><div class="kpi-value">{{ summary.get('bookmarks_count', 0) }}</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Top 5 Most Bookmarked Resources</h3></div>
+    {% if top_bookmarked %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Title</th><th>Course</th><th>Type</th><th>Bookmarks</th></tr></thead>
+          <tbody>
+            {% for r in top_bookmarked %}
+            <tr>
+              <td><a href="{{ url_for('resources.detail', resource_id=r.resource_id) }}">{{ r.title }}</a></td>
+              <td>{{ r.course_code }}</td>
+              <td><span class="badge badge-blue">{{ r.resource_type }}</span></td>
+              <td><strong>{{ r.bookmark_count }}</strong></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">No bookmarked resources yet.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Unanswered Questions</h3></div>
+    {% if unanswered_questions %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Question</th><th>Course</th><th>Asked By</th></tr></thead>
+          <tbody>
+            {% for q in unanswered_questions %}
+            <tr>
+              <td><a href="{{ url_for('questions.detail', question_id=q.question_id) }}">{{ q.question_title }}</a></td>
+              <td>{{ q.course_code }}</td>
+              <td>{{ q.asked_by }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">All questions have been answered!</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

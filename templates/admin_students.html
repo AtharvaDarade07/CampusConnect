@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Student Management{% endblock %}
+{% block page_title %}Admin: Student Management{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Student Directory (Soft-Deactivation Policy)</h3>
+  </div>
+  <form method="GET" action="{{ url_for('admin.students') }}" class="filter-bar">
+    <div class="form-group">
+      <label for="q">Search Roll No, Name, or Email</label>
+      <input type="text" id="q" name="q" value="{{ search }}" placeholder="e.g. VIT2025001 or Aarav">
+    </div>
+    <button type="submit" class="btn btn-navy">Search</button>
+    <a href="{{ url_for('admin.students') }}" class="btn btn-outline">Reset</a>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Roll No</th><th>Full Name</th><th>Email</th><th>Role</th><th>Courses</th><th>Resources</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>{{ s.roll_no }}</td>
+          <td><strong>{{ s.full_name }}</strong></td>
+          <td>{{ s.email }}</td>
+          <td><span class="badge {% if s.role == 'ADMIN' %}badge-navy{% else %}badge-blue{% endif %}">{{ s.role }}</span></td>
+          <td>{{ s.enrolled_courses_count }}</td>
+          <td>{{ s.resources_shared_count }}</td>
+          <td><span class="badge {% if s.is_active == 'Y' %}badge-green{% else %}badge-red{% endif %}">{{ 'Active' if s.is_active == 'Y' else 'Inactive' }}</span></td>
+          <td>
+            {% if s.student_id != session.get('student_id') %}
+              <form method="POST" action="{{ url_for('admin.students') }}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="student_id" value="{{ s.student_id }}">
+                <button type="submit" class="btn {% if s.is_active == 'Y' %}btn-danger{% else %}btn-primary{% endif %} btn-sm">
+                  {{ 'Deactivate' if s.is_active == 'Y' else 'Activate' }}
+                </button>
+              </form>
+            {% else %}
+              <span style="color:var(--text-400); font-size:0.8rem;">Current Admin</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Administrator Dashboard{% endblock %}
+{% block content %}
+<div class="grid grid-kpi">
+  <div class="kpi-card"><div class="kpi-label">Total Students</div><div class="kpi-value">{{ totals.get('total_students', 0) }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Active Students</div><div class="kpi-value">{{ totals.get('active_students', 0) }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Total Courses</div><div class="kpi-value">{{ totals.get('total_courses', 0) }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Total Resources</div><div class="kpi-value">{{ totals.get('total_resources', 0) }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Total Questions</div><div class="kpi-value">{{ totals.get('total_questions', 0) }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Study Groups</div><div class="kpi-value">{{ totals.get('total_groups', 0) }}</div></div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Course Activity Overview (V_COURSE_RESOURCE_STATS)</h3>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('admin.courses') }}">Manage Courses</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Code</th><th>Course Name</th><th>Status</th><th>Enrollments</th><th>Groups</th><th>Resources</th><th>Questions</th></tr></thead>
+      <tbody>
+        {% for c in course_stats %}
+        <tr>
+          <td><span class="badge badge-navy">{{ c.course_code }}</span></td>
+          <td>{{ c.course_name }}</td>
+          <td><span class="badge {% if c.is_active == 'Y' %}badge-green{% else %}badge-red{% endif %}">{{ 'Active' if c.is_active == 'Y' else 'Inactive' }}</span></td>
+          <td>{{ c.enrollment_count }}</td>
+          <td>{{ c.study_group_count }}</td>
+          <td>{{ c.resource_count }}</td>
+          <td>{{ c.question_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Recent Shared Resources</h3></div>
+    <table>
+      <thead><tr><th>Title</th><th>Course</th><th>By</th></tr></thead>
+      <tbody>
+        {% for r in recent_resources %}
+        <tr>
+          <td><a href="{{ url_for('resources.detail', resource_id=r.resource_id) }}">{{ r.title }}</a></td>
+          <td>{{ r.course_code }}</td>
+          <td>{{ r.author_name }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Recent Questions</h3></div>
+    <table>
+      <thead><tr><th>Question</th><th>Course</th><th>Answers</th></tr></thead>
+      <tbody>
+        {% for q in recent_questions %}
+        <tr>
+          <td><a href="{{ url_for('questions.detail', question_id=q.question_id) }}">{{ q.question_title }}</a></td>
+          <td>{{ q.course_code }}</td>
+          <td>{{ q.answer_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

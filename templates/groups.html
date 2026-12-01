@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Study Groups{% endblock %}
+{% block page_title %}Course Study Groups{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Create a Study Group</h3></div>
+    {% if my_courses %}
+      <form method="POST" action="{{ url_for('groups.list_or_create') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label for="course_id">Enrolled Course *</label>
+          <select id="course_id" name="course_id" required>
+            {% for c in my_courses %}
+              <option value="{{ c.course_id }}">{{ c.course_code }} – {{ c.course_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="group_name">Group Name *</label>
+          <input type="text" id="group_name" name="group_name" required placeholder="e.g. DBMS Exam Prep Circle">
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="2" placeholder="Goals, schedule, or focus topics"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Group (Auto-Admin)</button>
+      </form>
+    {% else %}
+      <div class="empty-state">Enroll in a course first to create a study group.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Filter Study Groups</h3></div>
+    <form method="GET" action="{{ url_for('groups.list_or_create') }}" class="filter-bar">
+      <div class="form-group">
+        <label for="filter_course">Course</label>
+        <select id="filter_course" name="course_id">
+          <option value="">All Courses</option>
+          {% for c in all_courses %}
+            <option value="{{ c.course_id }}" {% if c.course_id == selected_course_id %}selected{% endif %}>{{ c.course_code }} – {{ c.course_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-navy">Filter</button>
+      <a href="{{ url_for('groups.list_or_create') }}" class="btn btn-outline">Reset</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Available Study Groups</h3></div>
+  {% if groups %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Group Name</th><th>Course</th><th>Creator</th><th>Members</th><th>Your Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for g in groups %}
+          <tr>
+            <td><a href="{{ url_for('groups.detail', group_id=g.group_id) }}"><strong>{{ g.group_name }}</strong></a></td>
+            <td><span class="badge badge-blue">{{ g.course_code }}</span></td>
+            <td>{{ g.creator_name }}</td>
+            <td>{{ g.member_count }}</td>
+            <td>
+              {% if g.my_role %}
+                <span class="badge {% if g.my_role == 'ADMIN' %}badge-navy{% else %}badge-green{% endif %}">{{ g.my_role }}</span>
+              {% else %}
+                <span style="color:var(--text-400);">Not a member</span>
+              {% endif %}
+            </td>
+            <td>
+              <a class="btn btn-outline btn-sm" href="{{ url_for('groups.detail', group_id=g.group_id) }}">View</a>
+              {% if not g.my_role and g.is_enrolled == 'Y' %}
+                <form method="POST" action="{{ url_for('groups.join', group_id=g.group_id) }}" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-primary btn-sm">Join</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No study groups found.</div>
+  {% endif %}
+</div>
+{% endblock %}

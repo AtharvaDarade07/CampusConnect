@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block public_hero %}
+<section class="hero">
+  <h2>CampusConnect: Student Knowledge &amp; Collaboration Portal</h2>
+  <p>Discover courses, collaborate in course-linked study groups, share verified academic resources, and resolve questions with peers—powered by Oracle Database 26ai Free.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Create Student Account</a>
+    <a class="btn btn-outline-light" href="{{ url_for('auth.login') }}">Sign In to Portal</a>
+  </div>
+</section>
+{% endblock %}
+{% block public_content %}
+<div class="grid grid-3" style="margin-top:1rem;">
+  <div class="card">
+    <h3 class="card-title">Course-Centric Collaboration</h3>
+    <p style="color:var(--text-600); margin-top:0.5rem;">Enroll in department courses and unlock dedicated study groups, shared notes, and academic Q&amp;A boards.</p>
+  </div>
+  <div class="card">
+    <h3 class="card-title">Curated Resource Library</h3>
+    <p style="color:var(--text-600); margin-top:0.5rem;">Share and bookmark PDFs, lecture slides, video lectures, and tutorials organized by course and type.</p>
+  </div>
+  <div class="card">
+    <h3 class="card-title">Peer Q&amp;A &amp; Study Groups</h3>
+    <p style="color:var(--text-600); margin-top:0.5rem;">Ask focused academic questions, collaborate with group admins and peers, and track unanswered topics.</p>
+  </div>
+</div>
+{% endblock %}

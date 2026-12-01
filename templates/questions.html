@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Questions & Answers{% endblock %}
+{% block page_title %}Academic Q&amp;A Board{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Ask a Course Question</h3></div>
+    {% if my_courses %}
+      <form method="POST" action="{{ url_for('questions.board') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label for="course_id">Enrolled Course *</label>
+          <select id="course_id" name="course_id" required>
+            {% for c in my_courses %}
+              <option value="{{ c.course_id }}">{{ c.course_code }} – {{ c.course_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="question_title">Question Title *</label>
+          <input type="text" id="question_title" name="question_title" required placeholder="Concise summary of your question">
+        </div>
+        <div class="form-group">
+          <label for="question_text">Question Details *</label>
+          <textarea id="question_text" name="question_text" rows="3" required placeholder="Provide context, examples, or what you tried"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Post Question</button>
+      </form>
+    {% else %}
+      <div class="empty-state">Enroll in a course first to post questions.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Filter Questions</h3></div>
+    <form method="GET" action="{{ url_for('questions.board') }}">
+      <div class="form-group">
+        <label for="q">Search Title</label>
+        <input type="text" id="q" name="q" value="{{ search }}" placeholder="Keyword...">
+      </div>
+      <div class="form-group">
+        <label for="filter_course">Course</label>
+        <select id="filter_course" name="course_id">
+          <option value="">All Courses</option>
+          {% for c in all_courses %}
+            <option value="{{ c.course_id }}" {% if c.course_id == selected_course_id %}selected{% endif %}>{{ c.course_code }} – {{ c.course_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="display:flex; align-items:center; gap:0.5rem;">
+        <input type="checkbox" id="unanswered" name="unanswered" value="1" {% if unanswered_only %}checked{% endif %} style="width:auto;">
+        <label for="unanswered" style="margin:0;">Show unanswered questions only</label>
+      </div>
+      <button type="submit" class="btn btn-navy">Apply Filter</button>
+      <a href="{{ url_for('questions.board') }}" class="btn btn-outline">Reset</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Questions ({{ questions|length }})</h3></div>
+  {% if questions %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Course</th><th>Asked By</th><th>Answers</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for q in questions %}
+          <tr>
+            <td><a href="{{ url_for('questions.detail', question_id=q.question_id) }}"><strong>{{ q.question_title }}</strong></a></td>
+            <td><span class="badge badge-navy">{{ q.course_code }}</span></td>
+            <td>{{ q.author_name }}</td>
+            <td>{{ q.answer_count }}</td>
+            <td>
+              {% if q.is_answered == 'Y' %}
+                <span class="badge badge-green">Answered</span>
+              {% else %}
+                <span class="badge badge-amber">Unanswered</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No questions match your filters.</div>
+  {% endif %}
+</div>
+{% endblock %}

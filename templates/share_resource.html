@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Share Resource{% endblock %}
+{% block page_title %}Share Academic Resource{% endblock %}
+{% block content %}
+<div class="card" style="max-width:700px;">
+  <div class="card-header"><h3 class="card-title">Submit External Learning Resource</h3></div>
+  {% if my_courses %}
+    <form method="POST" action="{{ url_for('resources.share') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label for="shareCourseSelect">Enrolled Course *</label>
+          <select id="shareCourseSelect" name="course_id" required>
+            {% for c in my_courses %}
+              <option value="{{ c.course_id }}">{{ c.course_code }} – {{ c.course_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="shareGroupSelect">Study Group (Optional)</label>
+          <select id="shareGroupSelect" name="group_id">
+            <option value="">Course-wide (No specific group)</option>
+            {% for g in groups %}
+              <option value="{{ g.group_id }}" data-course-id="{{ g.course_id }}">{{ g.group_name }} ({{ g.course_code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label for="title">Resource Title *</label>
+          <input type="text" id="title" name="title" required placeholder="e.g. Oracle Joins & Subqueries Notes">
+        </div>
+        <div class="form-group">
+          <label for="resource_type">Resource Type *</label>
+          <select id="resource_type" name="resource_type" required>
+            {% for t in resource_types %}
+              <option value="{{ t }}">{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="resource_url">Resource URL (http:// or https://) *</label>
+        <input type="url" id="resource_url" name="resource_url" required placeholder="https://docs.oracle.com/...">
+      </div>
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3" placeholder="Brief overview of what this resource covers"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Publish Resource</button>
+      <a href="{{ url_for('resources.library') }}" class="btn btn-outline">Cancel</a>
+    </form>
+  {% else %}
+    <div class="empty-state">You must <a href="{{ url_for('courses.catalogue') }}">enroll in at least one course</a> before sharing resources.</div>
+  {% endif %}
+</div>
+{% endblock %}

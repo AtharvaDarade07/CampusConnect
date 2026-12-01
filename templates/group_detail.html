@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ group.group_name }}{% endblock %}
+{% block page_title %}{{ group.group_name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <span class="badge badge-blue">{{ group.course_code }} – {{ group.course_name }}</span>
+      <span style="font-size:0.85rem; color:var(--text-600); margin-left:8px;">Created by {{ group.creator_name }}</span>
+    </div>
+    <div>
+      {% if my_membership %}
+        <span class="badge badge-navy" style="margin-right:8px;">Your Role: {{ my_membership.member_role }}</span>
+        <form method="POST" action="{{ url_for('groups.leave', group_id=group.group_id) }}" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger btn-sm">Leave Group</button>
+        </form>
+      {% elif group.is_enrolled == 'Y' %}
+        <form method="POST" action="{{ url_for('groups.join', group_id=group.group_id) }}" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary btn-sm">Join Study Group</button>
+        </form>
+      {% else %}
+        <span class="badge badge-amber">Enroll in {{ group.course_code }} to join</span>
+      {% endif %}
+    </div>
+  </div>
+  <p style="margin:0; color:var(--text-600);">{{ group.description or 'No description provided.' }}</p>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Members ({{ members|length }})</h3></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Roll No</th><th>Name</th><th>Department</th><th>Role</th></tr></thead>
+        <tbody>
+          {% for m in members %}
+          <tr>
+            <td>{{ m.roll_no }}</td>
+            <td>{{ m.full_name }}</td>
+            <td>{{ m.department }}</td>
+            <td><span class="badge {% if m.member_role == 'ADMIN' %}badge-navy{% else %}badge-green{% endif %}">{{ m.member_role }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Group Shared Resources</h3></div>
+    {% if resources %}
+      <ul>
+        {% for r in resources %}
+          <li>
+            <a href="{{ url_for('resources.detail', resource_id=r.resource_id) }}">{{ r.title }}</a>
+            <span class="badge badge-blue">{{ r.resource_type }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">No resources linked to this study group yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

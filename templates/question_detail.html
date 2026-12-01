@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ question.question_title }}{% endblock %}
+{% block page_title %}Question &amp; Answers{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <span class="badge badge-navy">{{ question.course_code }} – {{ question.course_name }}</span>
+      <span style="font-size:0.85rem; color:var(--text-600); margin-left:8px;">Asked by {{ question.author_name }} ({{ question.author_roll }})</span>
+    </div>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('questions.board') }}">Back to Q&amp;A</a>
+  </div>
+  <h2 style="margin-top:0;">{{ question.question_title }}</h2>
+  <p style="white-space:pre-wrap;">{{ question.question_text }}</p>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Answers ({{ answers|length }})</h3></div>
+  {% if answers %}
+    {% for a in answers %}
+      <div style="padding:0.85rem; border:1px solid var(--border); border-radius:8px; margin-bottom:0.75rem; background:#f8fafc;">
+        <div style="font-size:0.84rem; color:var(--text-600); margin-bottom:0.4rem;">
+          <strong>{{ a.author_name }}</strong> ({{ a.author_roll }}) &bull;
+          {{ a.created_at.strftime('%d %b %Y %H:%M') if a.created_at else '' }}
+        </div>
+        <div style="white-space:pre-wrap;">{{ a.answer_text }}</div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">No answers yet. Be the first peer to help!</div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Submit an Answer</h3></div>
+  {% if question.student_id == session.get('student_id') %}
+    <div class="alert alert-warning" style="margin-bottom:0;">
+      Per CampusConnect rules (BR-10), you cannot answer your own question.
+    </div>
+  {% else %}
+    <form method="POST" action="{{ url_for('questions.post_answer', question_id=question.question_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="answer_text">Your Answer *</label>
+        <textarea id="answer_text" name="answer_text" rows="4" required placeholder="Write a clear, helpful academic explanation"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Submit Answer</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

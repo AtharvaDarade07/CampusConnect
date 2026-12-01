@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="grid grid-kpi">
+  <div class="kpi-card">
+    <div class="kpi-label">Enrolled Courses</div>
+    <div class="kpi-value">{{ summary.get('enrolled_courses_count', 0) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Study Groups</div>
+    <div class="kpi-value">{{ summary.get('groups_joined_count', 0) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Resources Shared</div>
+    <div class="kpi-value">{{ summary.get('resources_shared_count', 0) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Questions Asked</div>
+    <div class="kpi-value">{{ summary.get('questions_asked_count', 0) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Bookmarks</div>
+    <div class="kpi-value">{{ summary.get('bookmarks_count', 0) }}</div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">My Enrolled Courses</h3>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('courses.catalogue') }}">Browse Catalogue</a>
+    </div>
+    {% if enrolled_courses %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Code</th><th>Course</th><th>Sem</th><th></th></tr></thead>
+          <tbody>
+            {% for c in enrolled_courses %}
+            <tr>
+              <td><span class="badge badge-navy">{{ c.course_code }}</span></td>
+              <td>{{ c.course_name }}</td>
+              <td>{{ c.semester }}</td>
+              <td><a class="btn btn-outline btn-sm" href="{{ url_for('courses.detail', course_id=c.course_id) }}">Open</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">You have not enrolled in any courses yet. <a href="{{ url_for('courses.catalogue') }}">Explore courses</a>.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">My Study Groups</h3>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('groups.list_or_create') }}">All Groups</a>
+    </div>
+    {% if my_groups %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Group</th><th>Course</th><th>Role</th></tr></thead>
+          <tbody>
+            {% for g in my_groups %}
+            <tr>
+              <td><a href="{{ url_for('groups.detail', group_id=g.group_id) }}">{{ g.group_name }}</a></td>
+              <td><span class="badge badge-blue">{{ g.course_code }}</span></td>
+              <td><span class="badge {% if g.member_role == 'ADMIN' %}badge-navy{% else %}badge-green{% endif %}">{{ g.member_role }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">No study groups joined yet.</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Recent Resources in Your Courses</h3>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('resources.share') }}">Share Resource</a>
+    </div>
+    {% if recent_resources %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Title</th><th>Course</th><th>Type</th></tr></thead>
+          <tbody>
+            {% for r in recent_resources %}
+            <tr>
+              <td><a href="{{ url_for('resources.detail', resource_id=r.resource_id) }}">{{ r.title }}</a></td>
+              <td>{{ r.course_code }}</td>
+              <td><span class="badge badge-blue">{{ r.resource_type }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">No recent resources in your enrolled courses.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Recent Course Questions</h3>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('questions.board') }}">Q&amp;A Board</a>
+    </div>
+    {% if recent_questions %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Question</th><th>Course</th><th>Answers</th></tr></thead>
+          <tbody>
+            {% for q in recent_questions %}
+            <tr>
+              <td><a href="{{ url_for('questions.detail', question_id=q.question_id) }}">{{ q.question_title }}</a></td>
+              <td>{{ q.course_code }}</td>
+              <td><span class="badge {% if q.answer_count == 0 %}badge-amber{% else %}badge-green{% endif %}">{{ q.answer_count }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">No recent questions in your enrolled courses.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

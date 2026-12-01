@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}My Bookmarks{% endblock %}
+{% block page_title %}Saved Resource Bookmarks{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Bookmarked Resources ({{ bookmarks|length }})</h3>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('resources.library') }}">Browse Library</a>
+  </div>
+  {% if bookmarks %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Course</th><th>Type</th><th>Shared By</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for b in bookmarks %}
+          <tr>
+            <td><a href="{{ url_for('resources.detail', resource_id=b.resource_id) }}"><strong>{{ b.title }}</strong></a></td>
+            <td><span class="badge badge-navy">{{ b.course_code }}</span></td>
+            <td><span class="badge badge-blue">{{ b.resource_type }}</span></td>
+            <td>{{ b.author_name }}</td>
+            <td style="white-space:nowrap;">
+              <a class="btn btn-outline btn-sm" href="{{ b.resource_url }}" target="_blank" rel="noopener noreferrer">Open</a>
+              <form method="POST" action="{{ url_for('resources.remove_bookmark', resource_id=b.resource_id) }}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No bookmarked resources yet. Explore the <a href="{{ url_for('resources.library') }}">Resource Library</a>.</div>
+  {% endif %}
+</div>
+{% endblock %}
